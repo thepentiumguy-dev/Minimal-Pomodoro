@@ -18,7 +18,9 @@ Pomo solves this in a simple way:
 | "The timer got in my way." | Close the app and it keeps running quietly in the system tray. |
 | "Where did my day go?" | A timeline shows what you focused on, and when. |
 
-## Download
+## Assets
+
+Get the app here.
 
 | File | Works on | |
 | --- | --- | --- |
