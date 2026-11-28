@@ -1,0 +1,240 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:l="clr-namespace:Pomo;assembly=Pomo"
+      Background="White">
+  <Grid.Resources>
+    <DataTemplate x:Key="TimerCard">
+      <Border Margin="0,0,0,10" CornerRadius="22" Padding="14"
+              Background="{Binding CardBrush}" BorderBrush="{Binding CardBorder}" BorderThickness="1">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid Width="50" Height="50">
+              <l:ProgressRing Progress="{Binding Progress}" Stroke="{Binding Strong}" Track="{Binding RingTrack}" Thickness="4.5"/>
+              <Button Style="{StaticResource RingBtn}" Tag="toggle" Content="{Binding RingGlyph}" Foreground="{Binding Deep}"/>
+            </Grid>
+            <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Label}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding StatusText}" FontSize="11.5" Margin="0,2,0,0" Foreground="{StaticResource Sub}"/>
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="{Binding TimeText}" FontSize="25" FontWeight="Light" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,-4,0" VerticalAlignment="Center">
+              <Button Style="{StaticResource TextBtn}" Tag="add5" Content="+5" ToolTip="Add 5 minutes"
+                      Visibility="{Binding NotFinished, Converter={StaticResource B2V}}"/>
+              <Button Style="{StaticResource IconBtn}" Tag="delete" Content="&#xE8BB;" FontSize="9.5" ToolTip="Remove timer"/>
+            </StackPanel>
+          </Grid>
+          <Grid Margin="0,12,0,0" Visibility="{Binding IsFinished, Converter={StaticResource B2V}}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="Add" FontSize="11.5" Foreground="{Binding Deep}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+              <Button Style="{StaticResource PillBtn}" Tag="add5" Content="+5" Foreground="{Binding Deep}" Margin="0,0,6,0"/>
+              <Button Style="{StaticResource PillBtn}" Tag="add10" Content="+10" Foreground="{Binding Deep}" Margin="0,0,6,0"/>
+              <Button Style="{StaticResource PillBtn}" Tag="add15" Content="+15" Foreground="{Binding Deep}" Margin="0,0,6,0"/>
+              <TextBlock Text="min" FontSize="11.5" Foreground="{Binding Deep}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Button Style="{StaticResource PillBtn}" Tag="done" Content="Done" HorizontalAlignment="Right"
+                    Background="{Binding Deep}" Foreground="White" Padding="16,6"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </Grid.Resources>
+
+  <Grid.RowDefinitions>
+    <RowDefinition Height="48"/>
+    <RowDefinition Height="*"/>
+  </Grid.RowDefinitions>
+
+  <!-- Title bar -->
+  <Grid x:Name="TitleBar" Background="White">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0" IsHitTestVisible="False">
+      <l:ProgressRing Width="16" Height="16" Progress="0.7" Thickness="3"
+                      Stroke="{StaticResource Accent}" Track="{StaticResource AccentSoft}"/>
+      <TextBlock Text="Pomo" Margin="9,0,0,1" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+      <Button Style="{StaticResource IconBtn}" Tag="widget" Content="&#xE8A7;" ToolTip="Show or hide the floating widget"/>
+      <Button Style="{StaticResource IconBtn}" Tag="min" Content="&#xE921;" FontSize="10"/>
+      <Button Style="{StaticResource IconBtn}" Tag="close" Content="&#xE8BB;" FontSize="10" ToolTip="Close to tray"/>
+    </StackPanel>
+  </Grid>
+
+  <!-- Timers -->
+  <ScrollViewer x:Name="TimersView" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="22,6,22,110">
+      <TextBlock x:Name="DateText" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Sub}"/>
+      <TextBlock Text="Timers" FontSize="28" FontWeight="SemiBold" Margin="-1,2,0,0"/>
+      <TextBlock x:Name="TodayText" FontSize="12.5" Margin="0,3,0,0" Foreground="{StaticResource Sub}"/>
+
+      <Border Margin="0,18,0,0" Background="{StaticResource Surface}" CornerRadius="24" Padding="16">
+        <StackPanel>
+          <Grid>
+            <TextBox x:Name="LabelBox" Style="{StaticResource Input}" MaxLength="40"/>
+            <TextBlock x:Name="LabelHint" Text="What are you focusing on?" FontSize="14" Margin="14,0,0,1"
+                       VerticalAlignment="Center" Foreground="{StaticResource Sub}" IsHitTestVisible="False"/>
+          </Grid>
+          <WrapPanel x:Name="RecentPanel" Margin="0,10,0,-6"/>
+          <Grid Margin="0,12,0,0">
+            <StackPanel x:Name="ChipPanel" Orientation="Horizontal">
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="dur" Tag="dur" Content="15"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="dur" Tag="dur" Content="25"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="dur" Tag="dur" Content="45"/>
+              <RadioButton Style="{StaticResource ChipRadio}" GroupName="dur" Tag="dur" Content="60"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button Style="{StaticResource IconBtn}" Tag="minus" Content="&#xE738;" Width="26" FontSize="10"/>
+              <TextBox x:Name="MinutesBox" Style="{StaticResource Input}" Width="42" Height="30" Padding="0" MaxLength="3"
+                       FontSize="13" FontWeight="SemiBold" TextAlignment="Center" Margin="2,0"/>
+              <Button Style="{StaticResource IconBtn}" Tag="plus" Content="&#xE710;" Width="26" FontSize="10"/>
+              <TextBlock Text="min" FontSize="11.5" Foreground="{StaticResource Sub}" VerticalAlignment="Center" Margin="4,0,2,0"/>
+            </StackPanel>
+          </Grid>
+          <Button Style="{StaticResource PrimaryBtn}" Tag="start" Content="Start timer" Margin="0,14,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <ItemsControl x:Name="TimerList" Margin="0,16,0,0" ItemTemplate="{StaticResource TimerCard}" Focusable="False"/>
+      <TextBlock x:Name="EmptyText" Text="No timers yet. Name one above and press Start." FontSize="12.5"
+                 Foreground="{StaticResource Sub}" HorizontalAlignment="Center" Margin="0,28,0,0"/>
+    </StackPanel>
+  </ScrollViewer>
+
+  <!-- Stopwatch -->
+  <ScrollViewer x:Name="StopwatchView" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="22,6,22,110">
+      <TextBlock x:Name="SwDate" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Sub}"/>
+      <TextBlock Text="Stopwatch" FontSize="28" FontWeight="SemiBold" Margin="-1,2,0,0"/>
+      <TextBlock Text="Counts up until you finish" FontSize="12.5" Margin="0,3,0,0" Foreground="{StaticResource Sub}"/>
+
+      <Border Margin="0,18,0,0" Background="{StaticResource Surface}" CornerRadius="24" Padding="16">
+        <StackPanel>
+          <Grid>
+            <TextBox x:Name="SwLabelBox" Style="{StaticResource Input}" MaxLength="40"/>
+            <TextBlock x:Name="SwLabelHint" Text="What are you tracking?" FontSize="14" Margin="14,0,0,1"
+                       VerticalAlignment="Center" Foreground="{StaticResource Sub}" IsHitTestVisible="False"/>
+          </Grid>
+          <WrapPanel x:Name="SwRecentPanel" Margin="0,10,0,-6"/>
+
+          <Grid x:Name="SwFace" Width="204" Height="204" Margin="0,24,0,0">
+            <Ellipse Fill="White" Margin="3"/>
+            <l:ProgressRing Progress="{Binding Progress}" Stroke="{Binding Strong}" Track="{Binding Soft}" Thickness="7"/>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding TimeText}" FontSize="46" FontWeight="Light" HorizontalAlignment="Center"/>
+              <TextBlock Text="{Binding StatusText}" FontSize="12" Margin="0,2,0,6" HorizontalAlignment="Center" Foreground="{StaticResource Sub}"/>
+            </StackPanel>
+          </Grid>
+
+          <Grid Margin="0,24,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="SwToggleBtn" Style="{StaticResource PrimaryBtn}" Tag="sw-toggle" Content="Start"/>
+            <Button x:Name="SwFinishBtn" Grid.Column="1" Style="{StaticResource PillBtn}" Tag="sw-finish" Content="Finish"
+                    FontSize="13.5" Padding="24,12" Margin="8,0,0,0" ToolTip="Save to history and reset to zero"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+
+  <!-- History -->
+  <ScrollViewer x:Name="HistoryView" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="22,6,22,110">
+      <Grid>
+        <StackPanel>
+          <TextBlock x:Name="HistDate" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Sub}"/>
+          <TextBlock x:Name="HistTitle" Text="Today" FontSize="28" FontWeight="SemiBold" Margin="-1,2,0,0"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,2">
+          <Button Style="{StaticResource IconBtn}" Tag="prev" Content="&#xE76B;" FontSize="11" ToolTip="Previous day"/>
+          <Button x:Name="NextBtn" Style="{StaticResource IconBtn}" Tag="next" Content="&#xE76C;" FontSize="11" ToolTip="Next day"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid Margin="0,18,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="10"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Background="#ECE8FD" CornerRadius="22" Padding="16,13">
+          <StackPanel>
+            <TextBlock Text="Focused" FontSize="11.5" Foreground="#5B4BB5"/>
+            <TextBlock x:Name="StatFocus" Text="0m" FontSize="23" FontWeight="SemiBold" Foreground="#5B4BB5" Margin="0,1,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Background="#DDF5EA" CornerRadius="22" Padding="16,13">
+          <StackPanel>
+            <TextBlock Text="Sessions" FontSize="11.5" Foreground="#2F8463"/>
+            <TextBlock x:Name="StatCount" Text="0" FontSize="23" FontWeight="SemiBold" Foreground="#2F8463" Margin="0,1,0,0"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Margin="0,10,0,0" Background="{StaticResource Surface}" CornerRadius="24" Padding="16,14,16,14">
+        <StackPanel>
+          <TextBlock Text="Timeline" FontSize="12.5" FontWeight="SemiBold"/>
+          <Grid Height="60" Margin="0,12,0,0">
+            <Border CornerRadius="16" Background="White"/>
+            <Canvas x:Name="TimelineCanvas" Margin="10,0"/>
+          </Grid>
+          <Canvas x:Name="AxisCanvas" Height="15" Margin="10,6,10,0"/>
+          <WrapPanel x:Name="LegendPanel" Margin="0,12,0,-6"/>
+        </StackPanel>
+      </Border>
+
+      <TextBlock x:Name="SessionsHeader" Text="Sessions" FontSize="12.5" FontWeight="SemiBold" Margin="2,20,0,10"/>
+      <StackPanel x:Name="SessionList"/>
+      <TextBlock x:Name="HistEmpty" Text="Nothing tracked on this day." FontSize="12.5"
+                 Foreground="{StaticResource Sub}" HorizontalAlignment="Center" Margin="0,26,0,0"/>
+    </StackPanel>
+  </ScrollViewer>
+
+  <!-- Soft fade behind the floating pill -->
+  <Border Grid.Row="1" Height="96" VerticalAlignment="Bottom" IsHitTestVisible="False">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00FFFFFF" Offset="0"/>
+        <GradientStop Color="#F2FFFFFF" Offset="0.6"/>
+        <GradientStop Color="#FFFFFFFF" Offset="1"/>
+      </LinearGradientBrush>
+    </Border.Background>
+  </Border>
+
+  <!-- Floating navigation pill -->
+  <Grid Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,20">
+    <Border CornerRadius="24" Background="White">
+      <Border.Effect>
+        <DropShadowEffect BlurRadius="26" ShadowDepth="6" Direction="270" Opacity="0.16" Color="#5B4E8C"/>
+      </Border.Effect>
+    </Border>
+    <Border CornerRadius="24" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="5">
+      <StackPanel Orientation="Horizontal">
+        <RadioButton Style="{StaticResource SegRadio}" GroupName="nav" Tag="nav-timers" IsChecked="True">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE823;" FontFamily="{StaticResource Icons}" FontSize="13" VerticalAlignment="Center" Margin="0,1,7,0"/>
+            <TextBlock Text="Timers"/>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton Style="{StaticResource SegRadio}" GroupName="nav" Tag="nav-stopwatch" Margin="4,0,0,0">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE916;" FontFamily="{StaticResource Icons}" FontSize="13" VerticalAlignment="Center" Margin="0,1,7,0"/>
+            <TextBlock Text="Stopwatch"/>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton Style="{StaticResource SegRadio}" GroupName="nav" Tag="nav-history" Margin="4,0,0,0">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE81C;" FontFamily="{StaticResource Icons}" FontSize="13" VerticalAlignment="Center" Margin="0,1,7,0"/>
+            <TextBlock Text="History"/>
+          </StackPanel>
+        </RadioButton>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Grid>
