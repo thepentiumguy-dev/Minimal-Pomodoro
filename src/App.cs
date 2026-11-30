@@ -43,6 +43,7 @@ namespace Pomo
             base.OnStartup(e);
             DispatcherUnhandledException += OnCrash;
 
+            Resources["AppFont"] = Ui.Font;
             Resources.MergedDictionaries.Add((ResourceDictionary)Ui.Load("Theme.xaml"));
             Store.Load();
             svc = new TimerService();

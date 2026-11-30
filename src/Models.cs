@@ -270,6 +270,19 @@ namespace Pomo
 
     public static class Ui
     {
+        static FontFamily font;
+
+        /// <summary>Nunito, embedded in the exe; Segoe UI covers any missing characters.</summary>
+        public static FontFamily Font
+        {
+            get
+            {
+                if (font == null)
+                    font = new FontFamily(new Uri("pack://application:,,,/"), "./fonts/#Nunito, Segoe UI");
+                return font;
+            }
+        }
+
         public static object Load(string name)
         {
             using (Stream s = typeof(Ui).Assembly.GetManifestResourceStream(name))

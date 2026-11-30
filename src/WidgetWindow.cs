@@ -41,7 +41,7 @@ namespace Pomo
             ShowActivated = false;
             MinWidth = 180;
             MinHeight = 86;
-            FontFamily = new FontFamily("Segoe UI");
+            FontFamily = Ui.Font;
             Foreground = Palette.Ink;
             UseLayoutRounding = true;
 

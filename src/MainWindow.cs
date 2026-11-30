@@ -53,7 +53,7 @@ namespace Pomo
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = Brushes.White;
             Foreground = Palette.Ink;
-            FontFamily = new FontFamily("Segoe UI");
+            FontFamily = Ui.Font;
             UseLayoutRounding = true;
             double maxH = SystemParameters.WorkArea.Height - 40;
             if (Height > maxH) Height = Math.Max(480, maxH);

@@ -16,6 +16,16 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 Get-Process Pomo -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 300
 
+# WPF reads embedded fonts from the assembly's .g.resources
+$fontRes = Join-Path $dist 'Pomo.g.resources'
+$writer = New-Object System.Resources.ResourceWriter $fontRes
+foreach ($f in Get-ChildItem (Join-Path $root 'assets\fonts\*.ttf')) {
+    $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
+    $writer.AddResource("fonts/$($f.Name.ToLowerInvariant())", (New-Object System.IO.MemoryStream (,$bytes)))
+}
+$writer.Generate()
+$writer.Close()
+
 $cscArgs = @(
     '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/warn:3',
     "/out:$dist\Pomo.exe",
@@ -30,6 +40,7 @@ $cscArgs = @(
     "/r:$fw\System.Windows.Forms.dll",
     "/r:$fw\System.Runtime.Serialization.dll",
     "/r:$fw\System.Xml.dll",
+    "/resource:$fontRes,Pomo.g.resources",
     "/resource:$root\ui\Theme.xaml,Theme.xaml",
     "/resource:$root\ui\MainWindow.xaml,MainWindow.xaml",
     "/resource:$root\ui\WidgetWindow.xaml,WidgetWindow.xaml",

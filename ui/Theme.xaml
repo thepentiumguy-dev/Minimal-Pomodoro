@@ -50,7 +50,7 @@
   <Style x:Key="TextBtn" TargetType="Button" BasedOn="{StaticResource IconBtn}">
     <Setter Property="Width" Value="Auto"/>
     <Setter Property="Padding" Value="8,0"/>
-    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
     <Setter Property="FontSize" Value="11.5"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
@@ -213,7 +213,7 @@
 
   <Style TargetType="ToolTip">
     <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-    <Setter Property="FontFamily" Value="Segoe UI"/>
+    <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
     <Setter Property="FontSize" Value="11.5"/>
     <Setter Property="FontWeight" Value="Normal"/>
     <Setter Property="Template">
